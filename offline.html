@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Offline - Plataforma EAD</title>
+    <link rel="stylesheet" href="/assets/css/modern-theme.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        .offline-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            padding: var(--spacing-xl);
+        }
+
+        .offline-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-2xl);
+            padding: var(--spacing-2xl);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: var(--shadow-2xl);
+            animation: fadeIn 0.8s ease-out;
+        }
+
+        .offline-icon {
+            font-size: 4rem;
+            color: var(--warning-color);
+            margin-bottom: var(--spacing-lg);
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .offline-title {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+        }
+
+        .offline-message {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-xl);
+            line-height: 1.6;
+        }
+
+        .offline-actions {
+            display: flex;
+            gap: var(--spacing-md);
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .retry-button {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            border: none;
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md) var(--spacing-xl);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .retry-button:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .home-button {
+            background: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+            border-radius: var(--radius-lg);
+            padding: var(--spacing-md) var(--spacing-xl);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all var(--transition-normal);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: var(--spacing-sm);
+        }
+
+        .home-button:hover {
+            background: var(--primary-color);
+            color: var(--text-inverse);
+            transform: translateY(-2px);
+        }
+
+        .connection-status {
+            margin-top: var(--spacing-xl);
+            padding: var(--spacing-md);
+            border-radius: var(--radius-lg);
+            font-size: 0.875rem;
+            font-weight: 600;
+        }
+
+        .connection-status.offline {
+            background: var(--danger-light);
+            color: var(--danger-color);
+        }
+
+        .connection-status.online {
+            background: var(--success-light);
+            color: var(--success-color);
+        }
+
+        .offline-tips {
+            margin-top: var(--spacing-xl);
+            text-align: left;
+        }
+
+        .offline-tips h3 {
+            color: var(--text-primary);
+            margin-bottom: var(--spacing-md);
+            font-size: 1.25rem;
+        }
+
+        .offline-tips ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        .offline-tips li {
+            color: var(--text-secondary);
+            margin-bottom: var(--spacing-sm);
+            display: flex;
+            align-items: flex-start;
+            gap: var(--spacing-sm);
+        }
+
+        .offline-tips li i {
+            color: var(--primary-color);
+            margin-top: 2px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .offline-card {
+                padding: var(--spacing-xl);
+                margin: var(--spacing-md);
+            }
+
+            .offline-title {
+                font-size: 1.5rem;
+            }
+
+            .offline-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="offline-container">
+        <div class="offline-card">
+            <div class="offline-icon">
+                <i class="fas fa-wifi-slash"></i>
+            </div>
+            
+            <h1 class="offline-title">Você está offline</h1>
+            
+            <p class="offline-message">
+                Não foi possível conectar à internet. Verifique sua conexão e tente novamente.
+                Alguns recursos podem estar disponíveis offline.
+            </p>
+            
+            <div class="offline-actions">
+                <button class="retry-button" onclick="retryConnection()">
+                    <i class="fas fa-redo"></i>
+                    Tentar novamente
+                </button>
+                <a href="/" class="home-button">
+                    <i class="fas fa-home"></i>
+                    Página inicial
+                </a>
+            </div>
+            
+            <div id="connectionStatus" class="connection-status offline">
+                <i class="fas fa-exclamation-triangle"></i>
+                Sem conexão com a internet
+            </div>
+            
+            <div class="offline-tips">
+                <h3><i class="fas fa-lightbulb"></i> Dicas para usar offline:</h3>
+                <ul>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        Páginas visitadas recentemente podem estar em cache
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        Formulários são salvos automaticamente para sincronização posterior
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        Progresso das aulas é salvo localmente
+                    </li>
+                    <li>
+                        <i class="fas fa-check-circle"></i>
+                        Materiais baixados ficam disponíveis offline
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Monitorar status da conexão
+        function updateConnectionStatus() {
+            const statusElement = document.getElementById('connectionStatus');
+            const retryButton = document.querySelector('.retry-button');
+            
+            if (navigator.onLine) {
+                statusElement.className = 'connection-status online';
+                statusElement.innerHTML = '<i class="fas fa-check-circle"></i> Conexão restaurada!';
+                retryButton.innerHTML = '<i class="fas fa-home"></i> Voltar ao início';
+                retryButton.onclick = () => window.location.href = '/';
+                
+                // Redirecionar automaticamente após 3 segundos
+                setTimeout(() => {
+                    window.location.href = '/';
+                }, 3000);
+            } else {
+                statusElement.className = 'connection-status offline';
+                statusElement.innerHTML = '<i class="fas fa-exclamation-triangle"></i> Sem conexão com a internet';
+                retryButton.innerHTML = '<i class="fas fa-redo"></i> Tentar novamente';
+                retryButton.onclick = retryConnection;
+            }
+        }
+
+        // Tentar reconectar
+        function retryConnection() {
+            if (navigator.onLine) {
+                window.location.reload();
+            } else {
+                // Mostrar feedback visual
+                const button = document.querySelector('.retry-button');
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Verificando...';
+                button.disabled = true;
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.disabled = false;
+                    updateConnectionStatus();
+                }, 2000);
+            }
+        }
+
+        // Event listeners para mudanças de conexão
+        window.addEventListener('online', updateConnectionStatus);
+        window.addEventListener('offline', updateConnectionStatus);
+        
+        // Verificar status inicial
+        updateConnectionStatus();
+
+        // Aplicar tema salvo
+        const savedTheme = localStorage.getItem('plataforma-ead-theme');
+        if (savedTheme) {
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        }
+
+        // Detectar tema do sistema
+        if (!savedTheme && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        }
+
+        // Animação de entrada
+        document.addEventListener('DOMContentLoaded', () => {
+            document.querySelector('.offline-card').classList.add('fade-in');
+        });
+
+        // Tentar usar cache do service worker
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.ready.then((registration) => {
+                console.log('Service Worker ativo, tentando cache...');
+            });
+        }
+
+        // Salvar dados de formulário localmente se necessário
+        function saveFormDataLocally(formData) {
+            const offlineData = JSON.parse(localStorage.getItem('offline-forms') || '[]');
+            offlineData.push({
+                id: Date.now(),
+                data: formData,
+                timestamp: new Date().toISOString()
+            });
+            localStorage.setItem('offline-forms', JSON.stringify(offlineData));
+        }
+
+        // Mostrar quantos formulários estão pendentes
+        const offlineForms = JSON.parse(localStorage.getItem('offline-forms') || '[]');
+        if (offlineForms.length > 0) {
+            const message = document.querySelector('.offline-message');
+            message.innerHTML += `<br><br><strong>${offlineForms.length} formulário(s) serão sincronizados quando a conexão for restaurada.</strong>`;
+        }
+    </script>
+</body>
+</html>
