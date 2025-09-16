@@ -28,13 +28,6 @@ Layout::addBreadcrumb('Meus Cursos', student_url());
 ob_start();
 ?>
 <?php
-require_once __DIR__ . '/../config/database.php';
-require_once __DIR__ . '/../config/session.php';
-require_once __DIR__ . '/../classes/Course.php';
-
-// Verificar se está logado
-requireLogin();
-
 $database = new Database();
 $db = $database->getConnection();
 $course = new Course($db);

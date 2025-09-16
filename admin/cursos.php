@@ -224,18 +224,6 @@ $stats = [
 ];
 ?>
 
-<?php
-$page_title = 'Gerenciar Cursos - Plataforma EAD';
-$current_page = 'cursos';
-include '../templates/header.php';
-?>
-    <div class="container-fluid">
-        <div class="row">
-            <?php include '../templates/admin_sidebar.php'; ?>
-
-            <!-- Main Content -->
-            <div class="col-md-9 col-lg-10">
-                <div class="main-content p-4">
                     <!-- Header -->
                     <div class="d-flex justify-content-between align-items-center mb-4">
                         <div>
@@ -439,12 +427,7 @@ include '../templates/header.php';
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Course Modal -->
+<!-- Course Modal -->
     <div class="modal fade" id="courseModal" tabindex="-1">
         <div class="modal-dialog modal-lg">
             <div class="modal-content">
@@ -524,9 +507,6 @@ include '../templates/header.php';
         </div>
     </div>
 
-    
-    
-<?php include '../templates/footer.php'; ?>
 
 
 

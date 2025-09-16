@@ -144,13 +144,13 @@ class Layout {
                     <a class="nav-link <?php echo self::$current_page === 'alunos' ? 'active' : ''; ?>" href="<?php echo admin_url('alunos'); ?>">
                         <i class="fas fa-user-graduate"></i>Alunos
                     </a>
-                    <a class="nav-link <?php echo self::$current_page === 'bi-dashboard' ? 'active' : ''; ?>" href="<?php echo admin_url('bi'); ?>">
+                    <a class="nav-link <?php echo self::$current_page === 'bi-dashboard' ? 'active' : ''; ?>" href="<?php echo admin_url('bi-dashboard'); ?>">
                         <i class="fas fa-chart-line"></i>Dashboard BI
                     </a>
                     <a class="nav-link <?php echo self::$current_page === 'relatorios' ? 'active' : ''; ?>" href="<?php echo admin_url('relatorios'); ?>">
                         <i class="fas fa-file-chart-line"></i>Relatórios
                     </a>
-                    <a class="nav-link <?php echo self::$current_page === 'agendamento' ? 'active' : ''; ?>" href="<?php echo admin_url('agendamento'); ?>">
+                    <a class="nav-link <?php echo self::$current_page === 'agendamento' ? 'active' : ''; ?>" href="<?php echo admin_url('agendamento-relatorios'); ?>">
                         <i class="fas fa-clock"></i>Agendamento
                     </a>
                     <a class="nav-link <?php echo self::$current_page === 'perfil' ? 'active' : ''; ?>" href="<?php echo admin_url('perfil'); ?>">
@@ -193,7 +193,7 @@ class Layout {
                     <a class="nav-link <?php echo self::$current_page === 'meus-cursos' ? 'active' : ''; ?>" href="<?php echo student_url('meus-cursos'); ?>">
                         <i class="fas fa-book"></i>Meus Cursos
                     </a>
-                    <a class="nav-link <?php echo self::$current_page === 'cursos-disponiveis' ? 'active' : ''; ?>" href="<?php echo student_url('cursos'); ?>">
+                    <a class="nav-link <?php echo self::$current_page === 'cursos-disponiveis' ? 'active' : ''; ?>" href="<?php echo student_url('cursos-disponiveis'); ?>">
                         <i class="fas fa-search"></i>Cursos Disponíveis
                     </a>
                     <a class="nav-link <?php echo self::$current_page === 'matriculas' ? 'active' : ''; ?>" href="<?php echo student_url('matriculas'); ?>">
