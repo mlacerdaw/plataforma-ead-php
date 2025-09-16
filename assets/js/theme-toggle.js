@@ -6,31 +6,92 @@
 class ThemeManager {
     constructor() {
         this.themeKey = 'plataforma-ead-theme';
+        this.availableThemes = ['light', 'dark', 'ocean', 'forest', 'sunset', 'neon', 'high-contrast'];
         this.currentTheme = this.getStoredTheme() || 'light';
         this.init();
     }
 
     init() {
-        this.createThemeToggle();
+        this.createThemeSelector();
         this.applyTheme(this.currentTheme);
         this.bindEvents();
     }
 
-    createThemeToggle() {
-        // Criar o botão de toggle se não existir
-        if (!document.querySelector('.theme-toggle')) {
-            const toggle = document.createElement('button');
-            toggle.className = 'theme-toggle';
-            toggle.setAttribute('aria-label', 'Alternar tema');
-            toggle.innerHTML = '<i class="fas fa-moon"></i>';
-            document.body.appendChild(toggle);
+    createThemeSelector() {
+        // Criar o seletor de tema se não existir
+        if (!document.querySelector('.theme-selector')) {
+            const selector = document.createElement('div');
+            selector.className = 'theme-selector';
+            selector.innerHTML = `
+                <button class="theme-toggle" aria-label="Alternar tema">
+                    <i class="fas fa-palette"></i>
+                </button>
+                <div class="theme-dropdown">
+                    <div class="theme-option" data-theme="light">
+                        <i class="fas fa-sun"></i>
+                        <span>Claro</span>
+                    </div>
+                    <div class="theme-option" data-theme="dark">
+                        <i class="fas fa-moon"></i>
+                        <span>Escuro</span>
+                    </div>
+                    <div class="theme-option" data-theme="ocean">
+                        <i class="fas fa-water"></i>
+                        <span>Oceano</span>
+                    </div>
+                    <div class="theme-option" data-theme="forest">
+                        <i class="fas fa-tree"></i>
+                        <span>Floresta</span>
+                    </div>
+                    <div class="theme-option" data-theme="sunset">
+                        <i class="fas fa-mountain"></i>
+                        <span>Pôr do Sol</span>
+                    </div>
+                    <div class="theme-option" data-theme="neon">
+                        <i class="fas fa-bolt"></i>
+                        <span>Neon</span>
+                    </div>
+                    <div class="theme-option" data-theme="high-contrast">
+                        <i class="fas fa-adjust"></i>
+                        <span>Alto Contraste</span>
+                    </div>
+                </div>
+            `;
+            document.body.appendChild(selector);
         }
     }
 
     bindEvents() {
         const toggle = document.querySelector('.theme-toggle');
+        const dropdown = document.querySelector('.theme-dropdown');
+        const themeOptions = document.querySelectorAll('.theme-option');
+
         if (toggle) {
-            toggle.addEventListener('click', () => this.toggleTheme());
+            toggle.addEventListener('click', (e) => {
+                e.stopPropagation();
+                this.toggleDropdown();
+            });
+        }
+
+        // Bind theme selection
+        themeOptions.forEach(option => {
+            option.addEventListener('click', (e) => {
+                const theme = e.currentTarget.dataset.theme;
+                this.setTheme(theme);
+                this.hideDropdown();
+            });
+        });
+
+        // Close dropdown when clicking outside
+        document.addEventListener('click', () => {
+            this.hideDropdown();
+        });
+
+        // Prevent dropdown from closing when clicking inside
+        if (dropdown) {
+            dropdown.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
         }
 
         // Detectar mudanças de tema do sistema
@@ -44,27 +105,55 @@ class ThemeManager {
         }
     }
 
+    toggleDropdown() {
+        const dropdown = document.querySelector('.theme-dropdown');
+        if (dropdown) {
+            dropdown.classList.toggle('show');
+            this.animateToggle();
+        }
+    }
+
+    hideDropdown() {
+        const dropdown = document.querySelector('.theme-dropdown');
+        if (dropdown) {
+            dropdown.classList.remove('show');
+        }
+    }
+
     toggleTheme() {
-        this.currentTheme = this.currentTheme === 'light' ? 'dark' : 'light';
-        this.applyTheme(this.currentTheme);
-        this.storeTheme(this.currentTheme);
-        this.animateToggle();
+        const currentIndex = this.availableThemes.indexOf(this.currentTheme);
+        const nextIndex = (currentIndex + 1) % this.availableThemes.length;
+        const nextTheme = this.availableThemes[nextIndex];
+        this.setTheme(nextTheme);
     }
 
     applyTheme(theme) {
         document.documentElement.setAttribute('data-theme', theme);
+        this.currentTheme = theme;
         
-        // Atualizar ícone do toggle
-        const toggle = document.querySelector('.theme-toggle i');
-        if (toggle) {
-            toggle.className = theme === 'dark' ? 'fas fa-sun' : 'fas fa-moon';
-        }
+        // Atualizar indicador visual no dropdown
+        this.updateThemeIndicator(theme);
 
         // Adicionar classe para animações
         document.body.classList.add('theme-transition');
         setTimeout(() => {
             document.body.classList.remove('theme-transition');
         }, 300);
+
+        // Disparar evento personalizado para outros componentes
+        document.dispatchEvent(new CustomEvent('theme-changed', { 
+            detail: { theme } 
+        }));
+    }
+
+    updateThemeIndicator(theme) {
+        const options = document.querySelectorAll('.theme-option');
+        options.forEach(option => {
+            option.classList.remove('active');
+            if (option.dataset.theme === theme) {
+                option.classList.add('active');
+            }
+        });
     }
 
     storeTheme(theme) {
@@ -318,6 +407,391 @@ class NotificationManager {
 }
 
 /**
+ * SISTEMA DE MODAIS MODERNOS
+ */
+class ModalManager {
+    constructor() {
+        this.activeModal = null;
+        this.init();
+    }
+
+    init() {
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        // Fechar modal com ESC
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && this.activeModal) {
+                this.close(this.activeModal);
+            }
+        });
+    }
+
+    open(modalId, options = {}) {
+        const modal = document.getElementById(modalId);
+        if (!modal) {
+            console.error('Modal não encontrado:', modalId);
+            return;
+        }
+
+        // Criar overlay se não existir
+        let overlay = modal.querySelector('.modal-overlay');
+        if (!overlay) {
+            overlay = this.createModalStructure(modal, options);
+        }
+
+        // Mostrar modal
+        overlay.classList.add('show');
+        this.activeModal = modalId;
+        document.body.style.overflow = 'hidden';
+
+        // Focar no primeiro elemento focável
+        setTimeout(() => {
+            const focusable = modal.querySelector('input, button, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (focusable) focusable.focus();
+        }, 300);
+
+        return modal;
+    }
+
+    close(modalId) {
+        const modal = document.getElementById(modalId);
+        if (!modal) return;
+
+        const overlay = modal.querySelector('.modal-overlay');
+        if (overlay) {
+            overlay.classList.remove('show');
+            setTimeout(() => {
+                document.body.style.overflow = '';
+                this.activeModal = null;
+            }, 300);
+        }
+    }
+
+    createModalStructure(modal, options) {
+        const overlay = document.createElement('div');
+        overlay.className = 'modal-overlay';
+        
+        const modalContent = document.createElement('div');
+        modalContent.className = 'modal';
+        
+        // Header
+        if (options.title) {
+            const header = document.createElement('div');
+            header.className = 'modal-header';
+            header.innerHTML = `
+                <h3 class="modal-title">${options.title}</h3>
+                <button class="modal-close" onclick="window.modalManager.close('${modal.id}')">
+                    <i class="fas fa-times"></i>
+                </button>
+            `;
+            modalContent.appendChild(header);
+        }
+
+        // Body
+        const body = document.createElement('div');
+        body.className = 'modal-body';
+        body.innerHTML = modal.innerHTML;
+        modalContent.appendChild(body);
+
+        // Footer
+        if (options.buttons) {
+            const footer = document.createElement('div');
+            footer.className = 'modal-footer';
+            options.buttons.forEach(button => {
+                const btn = document.createElement('button');
+                btn.className = button.class || 'btn btn-primary';
+                btn.textContent = button.text;
+                btn.onclick = button.onclick;
+                footer.appendChild(btn);
+            });
+            modalContent.appendChild(footer);
+        }
+
+        overlay.appendChild(modalContent);
+        modal.innerHTML = '';
+        modal.appendChild(overlay);
+
+        // Fechar ao clicar no overlay
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) {
+                this.close(modal.id);
+            }
+        });
+
+        return overlay;
+    }
+}
+
+/**
+ * SISTEMA DE CARROSSEL
+ */
+class CarouselManager {
+    constructor(element, options = {}) {
+        this.element = element;
+        this.options = {
+            autoplay: options.autoplay || false,
+            interval: options.interval || 5000,
+            showIndicators: options.showIndicators !== false,
+            showControls: options.showControls !== false,
+            ...options
+        };
+        this.currentSlide = 0;
+        this.slides = [];
+        this.autoplayTimer = null;
+        this.init();
+    }
+
+    init() {
+        this.setupCarousel();
+        this.bindEvents();
+        if (this.options.autoplay) {
+            this.startAutoplay();
+        }
+    }
+
+    setupCarousel() {
+        const slides = this.element.querySelectorAll('.carousel-slide');
+        this.slides = Array.from(slides);
+        
+        if (this.slides.length === 0) return;
+
+        // Criar estrutura
+        const inner = document.createElement('div');
+        inner.className = 'carousel-inner';
+        
+        this.slides.forEach(slide => {
+            inner.appendChild(slide);
+        });
+
+        this.element.innerHTML = '';
+        this.element.appendChild(inner);
+
+        // Adicionar controles
+        if (this.options.showControls && this.slides.length > 1) {
+            this.addControls();
+        }
+
+        // Adicionar indicadores
+        if (this.options.showIndicators && this.slides.length > 1) {
+            this.addIndicators();
+        }
+
+        this.updateSlidePosition();
+    }
+
+    addControls() {
+        const prevBtn = document.createElement('button');
+        prevBtn.className = 'carousel-controls carousel-prev';
+        prevBtn.innerHTML = '<i class="fas fa-chevron-left"></i>';
+        prevBtn.addEventListener('click', () => this.prevSlide());
+
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'carousel-controls carousel-next';
+        nextBtn.innerHTML = '<i class="fas fa-chevron-right"></i>';
+        nextBtn.addEventListener('click', () => this.nextSlide());
+
+        this.element.appendChild(prevBtn);
+        this.element.appendChild(nextBtn);
+    }
+
+    addIndicators() {
+        const indicators = document.createElement('div');
+        indicators.className = 'carousel-indicators';
+
+        this.slides.forEach((_, index) => {
+            const indicator = document.createElement('div');
+            indicator.className = 'carousel-indicator';
+            if (index === 0) indicator.classList.add('active');
+            indicator.addEventListener('click', () => this.goToSlide(index));
+            indicators.appendChild(indicator);
+        });
+
+        this.element.appendChild(indicators);
+    }
+
+    updateSlidePosition() {
+        const inner = this.element.querySelector('.carousel-inner');
+        if (inner) {
+            inner.style.transform = `translateX(-${this.currentSlide * 100}%)`;
+        }
+
+        // Atualizar indicadores
+        const indicators = this.element.querySelectorAll('.carousel-indicator');
+        indicators.forEach((indicator, index) => {
+            indicator.classList.toggle('active', index === this.currentSlide);
+        });
+    }
+
+    nextSlide() {
+        this.currentSlide = (this.currentSlide + 1) % this.slides.length;
+        this.updateSlidePosition();
+        this.resetAutoplay();
+    }
+
+    prevSlide() {
+        this.currentSlide = (this.currentSlide - 1 + this.slides.length) % this.slides.length;
+        this.updateSlidePosition();
+        this.resetAutoplay();
+    }
+
+    goToSlide(index) {
+        this.currentSlide = index;
+        this.updateSlidePosition();
+        this.resetAutoplay();
+    }
+
+    startAutoplay() {
+        this.autoplayTimer = setInterval(() => {
+            this.nextSlide();
+        }, this.options.interval);
+    }
+
+    stopAutoplay() {
+        if (this.autoplayTimer) {
+            clearInterval(this.autoplayTimer);
+            this.autoplayTimer = null;
+        }
+    }
+
+    resetAutoplay() {
+        if (this.options.autoplay) {
+            this.stopAutoplay();
+            this.startAutoplay();
+        }
+    }
+
+    bindEvents() {
+        // Pausar autoplay no hover
+        this.element.addEventListener('mouseenter', () => {
+            if (this.options.autoplay) this.stopAutoplay();
+        });
+
+        this.element.addEventListener('mouseleave', () => {
+            if (this.options.autoplay) this.startAutoplay();
+        });
+
+        // Suporte a touch/swipe
+        let startX = 0;
+        let endX = 0;
+
+        this.element.addEventListener('touchstart', (e) => {
+            startX = e.touches[0].clientX;
+        });
+
+        this.element.addEventListener('touchend', (e) => {
+            endX = e.changedTouches[0].clientX;
+            const diff = startX - endX;
+            
+            if (Math.abs(diff) > 50) { // Mínimo de 50px para swipe
+                if (diff > 0) {
+                    this.nextSlide();
+                } else {
+                    this.prevSlide();
+                }
+            }
+        });
+    }
+}
+
+/**
+ * SISTEMA DE TOOLTIPS AVANÇADO
+ */
+class TooltipManager {
+    constructor() {
+        this.tooltips = new Map();
+        this.init();
+    }
+
+    init() {
+        this.bindEvents();
+    }
+
+    bindEvents() {
+        document.addEventListener('mouseenter', (e) => {
+            if (e.target.hasAttribute('data-tooltip')) {
+                this.show(e.target);
+            }
+        }, true);
+
+        document.addEventListener('mouseleave', (e) => {
+            if (e.target.hasAttribute('data-tooltip')) {
+                this.hide(e.target);
+            }
+        }, true);
+    }
+
+    show(element) {
+        const text = element.getAttribute('data-tooltip');
+        const position = element.getAttribute('data-tooltip-position') || 'top';
+        
+        if (!text) return;
+
+        const tooltip = document.createElement('div');
+        tooltip.className = `tooltip-popup tooltip-${position}`;
+        tooltip.textContent = text;
+        
+        document.body.appendChild(tooltip);
+        this.tooltips.set(element, tooltip);
+
+        // Posicionar tooltip
+        this.positionTooltip(element, tooltip, position);
+
+        // Mostrar com animação
+        requestAnimationFrame(() => {
+            tooltip.style.opacity = '1';
+            tooltip.style.transform = 'translateY(0)';
+        });
+    }
+
+    hide(element) {
+        const tooltip = this.tooltips.get(element);
+        if (tooltip) {
+            tooltip.style.opacity = '0';
+            tooltip.style.transform = 'translateY(-10px)';
+            setTimeout(() => {
+                if (tooltip.parentNode) {
+                    tooltip.parentNode.removeChild(tooltip);
+                }
+                this.tooltips.delete(element);
+            }, 200);
+        }
+    }
+
+    positionTooltip(element, tooltip, position) {
+        const rect = element.getBoundingClientRect();
+        const tooltipRect = tooltip.getBoundingClientRect();
+        
+        let top, left;
+
+        switch (position) {
+            case 'top':
+                top = rect.top - tooltipRect.height - 10;
+                left = rect.left + (rect.width - tooltipRect.width) / 2;
+                break;
+            case 'bottom':
+                top = rect.bottom + 10;
+                left = rect.left + (rect.width - tooltipRect.width) / 2;
+                break;
+            case 'left':
+                top = rect.top + (rect.height - tooltipRect.height) / 2;
+                left = rect.left - tooltipRect.width - 10;
+                break;
+            case 'right':
+                top = rect.top + (rect.height - tooltipRect.height) / 2;
+                left = rect.right + 10;
+                break;
+        }
+
+        tooltip.style.position = 'fixed';
+        tooltip.style.top = `${top}px`;
+        tooltip.style.left = `${left}px`;
+        tooltip.style.zIndex = '1000';
+    }
+}
+
+/**
  * INICIALIZAÇÃO GLOBAL
  */
 document.addEventListener('DOMContentLoaded', () => {
@@ -325,6 +799,17 @@ document.addEventListener('DOMContentLoaded', () => {
     window.themeManager = new ThemeManager();
     window.animationManager = new AnimationManager();
     window.notificationManager = new NotificationManager();
+    window.modalManager = new ModalManager();
+    window.tooltipManager = new TooltipManager();
+
+    // Inicializar carrosseis
+    document.querySelectorAll('.carousel').forEach(carousel => {
+        const options = {
+            autoplay: carousel.hasAttribute('data-autoplay'),
+            interval: parseInt(carousel.getAttribute('data-interval')) || 5000
+        };
+        new CarouselManager(carousel, options);
+    });
 
     // Adicionar estilos para animações
     const style = document.createElement('style');
@@ -347,6 +832,24 @@ document.addEventListener('DOMContentLoaded', () => {
         .notification-container .notification {
             pointer-events: auto;
         }
+
+        .tooltip-popup {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            padding: var(--spacing-xs) var(--spacing-sm);
+            border-radius: var(--radius-md);
+            font-size: 0.75rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid var(--border-color);
+            opacity: 0;
+            transform: translateY(-10px);
+            transition: all var(--transition-fast);
+            pointer-events: none;
+            white-space: nowrap;
+            max-width: 200px;
+            word-wrap: break-word;
+            white-space: normal;
+        }
     `;
     document.head.appendChild(style);
 
@@ -358,3 +861,6 @@ document.addEventListener('DOMContentLoaded', () => {
 window.ThemeManager = ThemeManager;
 window.AnimationManager = AnimationManager;
 window.NotificationManager = NotificationManager;
+window.ModalManager = ModalManager;
+window.CarouselManager = CarouselManager;
+window.TooltipManager = TooltipManager;
