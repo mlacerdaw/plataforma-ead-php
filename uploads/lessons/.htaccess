@@ -1,0 +1,19 @@
+# Proteger diretório de uploads de aulas
+Options -Indexes
+
+# Permitir apenas tipos específicos de arquivos
+<FilesMatch "\.(mp4|avi|mov|wmv|webm|pdf|doc|docx|ppt|pptx|txt|zip|rar)$">
+    Order Allow,Deny
+    Allow from all
+</FilesMatch>
+
+# Bloquear acesso a outros tipos de arquivos
+<FilesMatch "\.(php|php3|php4|php5|phtml|pl|py|jsp|asp|sh|cgi)$">
+    Order Deny,Allow
+    Deny from all
+</FilesMatch>
+
+# Limitar tamanho de upload
+php_value upload_max_filesize 500M
+php_value post_max_size 500M
+php_value max_execution_time 300

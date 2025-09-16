@@ -1,0 +1,26 @@
+# URLs AMIGÁVEIS DESABILITADAS
+# O sistema agora usa URLs com extensão .php diretamente
+
+# Permitir acesso direto a arquivos existentes
+RewriteCond %{REQUEST_FILENAME} -f
+RewriteRule ^ - [L]
+
+# Permitir acesso direto a diretórios existentes
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+# Redirecionar para 404 se arquivo não existir
+RewriteRule ^.*$ 404.php [L]
+
+# ========================================
+# CONFIGURAÇÕES DE SEGURANÇA
+# ========================================
+
+# Bloquear acesso direto a arquivos sensíveis
+RewriteRule ^(config|classes|migrations|templates|includes)/ - [F,L]
+
+# Bloquear acesso a arquivos de configuração
+<FilesMatch "\.(htaccess|htpasswd|ini|log|sh|inc|bak)$">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>

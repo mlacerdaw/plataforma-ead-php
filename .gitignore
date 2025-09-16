@@ -1,0 +1,57 @@
+# Backup files
+*.backup
+*.backup.*
+*.new
+
+# Log files
+*.log
+
+# Temporary files
+*.tmp
+*.temp
+
+# OS generated files
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+
+# IDE files
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# PHP specific
+vendor/
+composer.lock
+.env
+.env.local
+.env.production
+
+# Database files
+*.sqlite
+*.db
+
+# Upload directories (keep structure but ignore content)
+uploads/courses/*
+uploads/lessons/materials/*
+uploads/lessons/videos/*
+!uploads/courses/.gitkeep
+!uploads/lessons/materials/.gitkeep
+!uploads/lessons/videos/.gitkeep
+
+# Reports directory
+reports/*
+
+# Deployment packages
+*.tar.gz
+*.zip
+
+# Test files (optional - uncomment if you want to exclude)
+# test_*.php
+# teste-*.php
