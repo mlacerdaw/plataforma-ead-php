@@ -24,13 +24,13 @@
                             <a class="nav-link <?php echo $current_page === 'alunos' ? 'active' : ''; ?>" href="<?php echo admin_url('alunos'); ?>">
                                 <i class="fas fa-user-graduate me-2"></i>Alunos
                             </a>
-                            <a class="nav-link <?php echo $current_page === 'bi-dashboard' ? 'active' : ''; ?>" href="<?php echo admin_url('bi'); ?>">
+                            <a class="nav-link <?php echo $current_page === 'bi-dashboard' ? 'active' : ''; ?>" href="<?php echo admin_url('bi-dashboard'); ?>">
                                 <i class="fas fa-chart-line me-2"></i>Dashboard BI
                             </a>
                             <a class="nav-link <?php echo $current_page === 'relatorios' ? 'active' : ''; ?>" href="<?php echo admin_url('relatorios'); ?>">
                                 <i class="fas fa-file-chart-line me-2"></i>Relatórios
                             </a>
-                            <a class="nav-link <?php echo $current_page === 'agendamento' ? 'active' : ''; ?>" href="<?php echo admin_url('agendamento'); ?>">
+                            <a class="nav-link <?php echo $current_page === 'agendamento' ? 'active' : ''; ?>" href="<?php echo admin_url('agendamento-relatorios'); ?>">
                                 <i class="fas fa-clock me-2"></i>Agendamento
                             </a>
                             <a class="nav-link <?php echo $current_page === 'perfil' ? 'active' : ''; ?>" href="<?php echo admin_url('perfil'); ?>">

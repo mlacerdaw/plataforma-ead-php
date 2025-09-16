@@ -12,7 +12,7 @@
                             <a class="nav-link <?php echo $current_page === 'meus-cursos' ? 'active' : ''; ?>" href="<?php echo student_url('meus-cursos'); ?>">
                                 <i class="fas fa-book me-2"></i>Meus Cursos
                             </a>
-                            <a class="nav-link <?php echo $current_page === 'cursos-disponiveis' ? 'active' : ''; ?>" href="<?php echo student_url('cursos'); ?>">
+                            <a class="nav-link <?php echo $current_page === 'cursos-disponiveis' ? 'active' : ''; ?>" href="<?php echo student_url('cursos-disponiveis'); ?>">
                                 <i class="fas fa-search me-2"></i>Cursos Disponíveis
                             </a>
                             <a class="nav-link <?php echo $current_page === 'matriculas' ? 'active' : ''; ?>" href="<?php echo student_url('matriculas'); ?>">

@@ -37,7 +37,12 @@ function url($path = '', $params = []) {
  */
 function admin_url($page = '', $params = []) {
     if ($page) {
-        $path = "/admin/$page";
+        // Se a página já tem extensão .php, usar como está
+        if (strpos($page, '.php') !== false) {
+            $path = "/admin/$page";
+        } else {
+            $path = "/admin/$page.php";
+        }
     } else {
         $path = '/admin/dashboard.php';
     }
@@ -49,7 +54,12 @@ function admin_url($page = '', $params = []) {
  */
 function student_url($page = '', $params = []) {
     if ($page) {
-        $path = "/student/$page";
+        // Se a página já tem extensão .php, usar como está
+        if (strpos($page, '.php') !== false) {
+            $path = "/student/$page";
+        } else {
+            $path = "/student/$page.php";
+        }
     } else {
         $path = '/student/dashboard.php';
     }
