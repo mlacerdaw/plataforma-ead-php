@@ -92,6 +92,12 @@ class Layout {
         // Determinar qual sidebar usar
         $sidebar_template = self::$user_type === 'admin' ? 'admin_sidebar' : 'student_sidebar';
         
+        // Definir variáveis para o template
+        $page_title = self::$page_title;
+        $additional_css = self::$additional_css;
+        $additional_js = self::$additional_js;
+        $inline_js = self::$inline_js;
+        
         // Incluir header
         include __DIR__ . '/../templates/header.php';
         
